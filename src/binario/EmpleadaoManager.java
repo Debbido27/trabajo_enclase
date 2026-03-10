@@ -282,6 +282,9 @@ private void initCode() throws IOException {
    }
  
   
+   public boolean isEmployeePayed(int code) throws IOException{
+       
+   }
   
   
   

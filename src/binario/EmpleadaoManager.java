@@ -276,10 +276,8 @@ private void initCode() throws IOException {
   }
   
   
-  public void agregarVenta(int code, int mes, double monto) throws IOException{
-      RandomAccessFile ventas = salesFileFor(code);
-      
-  }
+ 
+  
   
   
   

@@ -283,8 +283,16 @@ private void initCode() throws IOException {
  
   
    public boolean isEmployeePayed(int code) throws IOException{
+       RandomAccessFile ventas = salesFileFor(code);
+       int mes = Calendar.getInstance().get(Calendar.MONTH)+1;
+       long pos = (long)(mes -1)*9;
        
+       ventas.seek(pos);
+       ventas.readDouble();
+       boolean pagado = ventas.readBoolean();
+       return pagado;
    }
+   
   
   
   

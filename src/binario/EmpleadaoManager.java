@@ -274,5 +274,14 @@ private void initCode() throws IOException {
       
       System.out.println("Empleado no encontrado");
   }
+  
+  
+  public void agregarVenta(int code, int mes, double monto) throws IOException{
+      RandomAccessFile ventas = salesFileFor(code);
+      
+  }
+  
+  
+  
    
 }

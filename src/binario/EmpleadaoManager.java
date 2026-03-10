@@ -275,7 +275,9 @@ private void initCode() throws IOException {
       System.out.println("Empleado no encontrado");
   }
   
-  
+   private RandomAccessFile billsFileFor(int code)throws IOException{
+       
+   }
  
   
   

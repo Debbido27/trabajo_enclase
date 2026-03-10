@@ -10,6 +10,7 @@ public class Binario {
     public static void main(String[] args) {
         // TODO code application logic here
         Scanner entrada = new Scanner(System.in);
+        EmpleadoManager manager = new EmpleadoManager();
         int opcion=0;
         
         System.out.println("********* MENU PRINCIPAL ************");
@@ -24,6 +25,12 @@ public class Binario {
         
         switch  (opcion){
             case 1:
+             System.out.println("Nombre del empleado:");
+                        String nombre = entrada.next();
+                        System.out.println("Salario:");
+                        double salario = entrada.nextDouble();
+                        manager.contratarEmpleado(nombre, salario);
+                        break;     
             break;
             
             case 2:

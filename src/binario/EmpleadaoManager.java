@@ -358,6 +358,66 @@ private void initCode() throws IOException {
        System.out.println("Empleado "+nombre+"Se le pago los LPS"+total);
        
    }
+   
+   public void printEmployee(int code) throws IOException{
+       remps.seek(0);
+       boolean encontrado = false;
+       String nombre = null;
+       double salario =0;
+       Date fechaContratacion = null;
+       
+       while(remps.getFilePointer()<remps.length()){
+           int c       = remps.readInt();
+        String name = remps.readUTF();
+        double sal  = remps.readDouble();
+        long hired  = remps.readLong();
+        long fired  = remps.readLong();
+
+        if (c == code) {
+            nombre           = name;
+            salario          = sal;
+            fechaContratacion = new Date(hired);
+            encontrado       = true;
+            break;
+        }
+       }
+       
+       if(!encontrado){
+           System.out.println("Empleado no encontrado");
+           return;
+       }
+       
+      
+    System.out.println("Codigo: " + code + " Nombre: " + nombre +
+                       " Salario: " + salario +
+                       " Fecha de contratacion: " + fechaContratacion); 
+       
+    
+       RandomAccessFile ventas = salesFileFor(code);
+       ventas.seek(0);
+    double totalAnual = 0;
+
+    for (int i = 1; i <= 12; i++) {
+        double monto = ventas.readDouble();
+        ventas.readBoolean();
+        totalAnual += monto;
+        System.out.println("Mes " + i + " : " + monto);
+    }
+    
+       System.out.println("Total ventas del anio"+totalAnual);
+       
+       RandomAccessFile bills = billsFileFor(code);
+       bills.seek(0);
+       
+       int contadorRecibos=0;
+       
+      while (bills.getFilePointer() < bills.length()) {
+        bills.skipBytes(32);
+        contadorRecibos++;
+    }
+      
+       System.out.println("Total pagos realizados"+contadorRecibos);
+   }
   
   
   

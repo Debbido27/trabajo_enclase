@@ -276,7 +276,9 @@ private void initCode() throws IOException {
   }
   
    private RandomAccessFile billsFileFor(int code)throws IOException{
-       
+       String dirPadre = employeeFolder(code);
+       File dir = new File(dirPadre, "recibos.emp");
+       return new RandomAccessFile(dir,"rw");
    }
  
   

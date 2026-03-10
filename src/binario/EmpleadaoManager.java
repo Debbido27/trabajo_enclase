@@ -293,6 +293,9 @@ private void initCode() throws IOException {
        return pagado;
    }
    
+   public void payEmployee(int code) throws IOException{
+       
+   }
   
   
   

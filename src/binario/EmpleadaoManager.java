@@ -249,5 +249,30 @@ private void initCode() throws IOException {
 
 
 
+  public void despedirEmpleado(int search) throws IOException{
+      remps.seek(0);
+      while(remps.getFilePointer()<remps.length()){
+          long inicio = remps.getFilePointer();
+          int code = remps.readInt();
+          String name = remps.readUTF();
+          double sal = remps.readDouble();
+          long hired = remps.readLong();
+          long fired = remps.readLong();
+          
+          if(code == search){
+              if(fired!=0){
+                  System.out.println("El empleado ya fue despedido");
+                  return;
+              }
+              
+              remps.seek(remps.getFilePointer()-8);
+              remps.writeLong(Calendar.getInstance().getTimeInMillis());
+              System.out.println("Empleado '"+name+"' despedido");
+              return;
+          }
+      }
+      
+      System.out.println("Empleado no encontrado");
+  }
    
 }

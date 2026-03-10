@@ -1,0 +1,253 @@
+
+package binario;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.RandomAccessFile;
+import static java.lang.StackWalker.getInstance;
+import java.time.LocalDate;
+import java.util.Calendar;
+import java.util.Date;
+
+
+public class EmpleadaoManager {
+/*
+        Formato del archivo empleado
+        1-File codigos.emp
+        2-int code=4 bytes mantener mantener 4 bytes
+        
+    2=File emplpeados emp
+    int code
+    
+    String name
+    double salario
+    long fechaHired 
+    long fechaFired
+    
+    
+        
+    
+    */
+    
+    private RandomAccessFile rcods, remps;
+    
+    public EmpleadaoManager(){
+        
+     try{   
+     File mf = new File("company");
+     mf.mkdir();
+     
+     rcods= new RandomAccessFile("company/codigos.emp","rw");
+     remps = new RandomAccessFile("company/empleados.emp","rw");
+     initCode();
+     }catch(IOException e){
+         System.out.println("ERRO");
+     }
+     
+    }
+    
+private void initCode() throws IOException {
+    try {
+        if (rcods.length() == 0) {
+            rcods.writeInt(1);
+        }
+    } catch (IOException e) {
+        System.out.println("ERROR al inicializar el código");
+    }
+
+}
+    
+    private int getCode(){
+    int code = 0;
+    try {
+        rcods.seek(0);           // mover puntero al inicio
+        code = rcods.readInt();  // leer el código actual
+        rcods.seek(0);           // volver al inicio
+        rcods.writeInt(code + 1); // actualizar al siguiente código
+    } catch (IOException e) {
+        System.out.println("ERROR al obtener código");
+    }
+    return code; // devuelve el código actual para usarlo
+}
+    
+    
+    public void contratarEmpleado(String name, double salary) throws IOException{
+    
+     int code = getCode();
+    remps.seek(remps.length());
+    remps.writeInt(code);
+    remps.writeUTF(name);
+    remps.writeDouble(salary);
+    remps.writeLong(Calendar.getInstance().getTimeInMillis());
+    remps.writeLong(0);
+    
+}
+
+    
+  private String employeeFolder(int code){
+   return "company/empleado"+code; 
+  
+  }
+  
+  
+  private RandomAccessFile salesFileFor(int code)throws IOException{
+      String dirPadre = employeeFolder(code);
+      int year = Calendar.getInstance().get(Calendar.YEAR);      
+      String direccion = "ventas"+year+"mp";
+      File dir = new File(dirPadre,direccion);
+      
+      return new RandomAccessFile(dir,"rw");
+      
+  }
+  
+  
+ 
+  
+  private void createPlayer(int code) throws IOException{
+      
+      RandomAccessFile ventas = salesFileFor(code);
+      
+      if(ventas.length()==0);
+      for (int i = 0; i < 12; i++) {
+         ventas.writeDouble(0.0);
+         ventas.writeBoolean(false);
+      }
+  }
+  
+  private void CrearEmploye(int code) throws IOException{
+      File dir = new File(employeeFolder(code));
+      dir.mkdir();
+      salesFileFor(code);
+      
+  }
+  
+  public void emplyeeList(int search) throws IOException{
+      remps.seek(0);
+        while (remps.getFilePointer() < remps.length()) {
+        int code = remps.readInt();
+        String name = remps.readUTF();
+        double salario = remps.readDouble();
+        Date fechaHired = new Date(remps.readLong());
+        Long fired = remps.readLong();
+        
+        if(code==search){
+             System.out.println("Código: " + code);
+        System.out.println("Nombre: " + name);
+        System.out.println("Salario: " + salario);
+        System.out.println("Fecha Contratación: " + fechaHired);
+        System.out.println("------------------------");
+        if(fired ==0){
+             System.out.println("activo");
+        }else{
+            System.out.println("INACTVIo");
+        }
+        }
+        
+        
+
+//eliminar empleado
+    }
+        
+  }
+  
+  
+  private void eliminar(int search) throws IOException{
+      remps.seek(0);
+      
+      while(remps.getFilePointer()<remps.length()){
+          long inicio = remps.getFilePointer();
+          int code = remps.readInt();
+          String name = remps.readUTF();
+          double salario = remps.readDouble();
+          long fechaFired = remps.readLong();
+          
+          if(code == search){
+              if(fechaFired!=0){
+                  System.out.println("DESPEDIDO YA");
+                 return;
+              }
+              
+              remps.seek(inicio);
+              remps.readInt();
+              remps.readUTF();
+              remps.readDouble();
+              remps.readLong();
+              
+              remps.writeLong(Calendar.getInstance().getTimeInMillis());
+              System.out.println("Despedido");
+              return;
+          }
+      }
+  }
+  
+  
+  public void agregarVenta(int code, int mes, double monto) throws IOException{
+      RandomAccessFile ventas = salesFileFor(code);
+      long pos = (mes -1)*9;
+      
+      ventas.seek(pos);
+      
+      double ventaa= ventas.readDouble();
+      boolean pagado = ventas.readBoolean();
+      ventaa +=monto;
+      ventas.seek(pos);
+      ventas.writeDouble(ventaa);
+      ventas.writeBoolean(false);
+      System.out.println("Agregada");
+  }
+  
+  public void verventa (int code) throws IOException{
+      RandomAccessFile ventas=salesFileFor(code);
+      ventas.seek(0);
+      for (int i = 0; i <= 12; i++) {
+          double ventass =  ventas.readDouble();
+          boolean pagado = ventas.readBoolean();
+          
+          System.out.println("Mes"+i+"ventas"+ventass+"pagado"+pagado);
+      }
+  }
+  
+  public void totalventas(int code) throws IOException{
+      RandomAccessFile ventas = salesFileFor(code);
+      ventas.seek(0);
+      
+      double total =0;
+      
+      for (int i = 0; i < 12; i++) {
+          double ventass = ventas.readDouble();
+          ventas.readBoolean();
+          
+          total+=ventass;
+      }
+      System.out.println("Total Ventas del ano"+total);
+      
+  }
+  
+  public void pagarEmpleado(int code, int mes) throws IOException{
+      RandomAccessFile ventas = salesFileFor(code);
+      long pocision = (mes-1)*9;
+      
+      ventas.seek(pocision);
+      
+      double venta = ventas.readDouble();
+      
+      boolean pagado = ventas.readBoolean();
+      
+      if(pagado){
+          System.out.println("ya se pago");
+          return;
+      }
+      
+      double comision = venta*0.10;
+      
+      System.out.println("VENTA DEL MES "+venta);
+      System.out.println("Comision"+comision);
+      
+      ventas.seek(pocision+8);
+      ventas.writeBoolean(true);
+  }
+
+
+
+   
+}

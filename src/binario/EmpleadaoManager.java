@@ -294,6 +294,68 @@ private void initCode() throws IOException {
    }
    
    public void payEmployee(int code) throws IOException{
+       remps.seek(0);
+       String nombre = null;
+       double salarioBase=0;
+       boolean encontrado = false;
+       
+       while(remps.getFilePointer()<remps.length()){
+           int c = remps.readInt();
+           String name = remps.readUTF();
+           double sal = remps.readDouble();
+           long hired = remps.readLong();
+           long fired = remps.readLong();
+           
+           if(c == code){
+               if(fired !=0){
+                   System.out.println("No se pudo pagar");
+                   return;
+               }
+               
+               nombre = name;
+               salarioBase = sal;
+               encontrado = true;
+               break;
+               
+           }
+           
+           
+       }
+       
+       if(!encontrado){
+           System.out.println("No se pudo pagar");
+           return;
+       }
+       
+       if(isEmployeePayed(code)){
+           System.out.println("No se pudo pagar");
+           return;
+       }
+       
+       int anio = Calendar.getInstance().get(Calendar.YEAR);
+       int mes = Calendar.getInstance().get(Calendar.MONTH);
+       
+       RandomAccessFile ventas = salesFileFor(code);
+       long pos = (long)(mes-1)*9;
+       ventas.seek(pos);
+       double totalVentas = ventas.readDouble();
+       
+       double sueldo = salarioBase+(totalVentas*0.10);
+       double deduccion = sueldo *0.035;
+       double total = sueldo-deduccion;
+       
+       RandomAccessFile bills = billsFileFor(code);
+       bills.seek(bills.length());
+       bills.writeLong(Calendar.getInstance().getTimeInMillis());
+       bills.writeDouble(sueldo);
+       bills.writeDouble(deduccion);
+       bills.writeDouble(anio);
+       bills.writeInt(mes);
+       
+       ventas.seek(pos+8);
+       ventas.writeBoolean(true);
+       
+       System.out.println("Empleado "+nombre+"Se le pago los LPS"+total);
        
    }
   
